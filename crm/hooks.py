@@ -105,6 +105,7 @@ before_install = "crm.install.before_install"
 after_install = [
 	"crm.install.after_install",
 	"crm.branding.apply_branding",
+	"crm.api.vaniki.setup_vaniki_crm",
 	"frappe.search.sqlite_search.build_index_in_background",
 ]
 
@@ -469,6 +470,7 @@ extend_bootinfo = ["crm.branding.hide_framework_apps"]
 
 after_migrate = [
 	"crm.branding.apply_branding",
+	"crm.api.vaniki.setup_vaniki_crm",
 	"crm.fcrm.doctype.fcrm_settings.fcrm_settings.after_migrate",
 	"crm.api.whatsapp.add_roles",
 	"crm.domain_enrichment.install.seed_default_rules_and_mappings",

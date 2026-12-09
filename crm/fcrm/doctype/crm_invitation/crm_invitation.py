@@ -62,11 +62,11 @@ class CRMInvitation(Document):
 	@frappe.whitelist()
 	def accept_invitation(self):
 		frappe.only_for(["System Manager", "Sales Manager"], True)
-		if frappe.db.exists("User", self.email):
+		if frappe.db.exists("User", {"email": self.email}):
 			frappe.only_for("System Manager")
 		if self.accept():
 			# the invitee was not around to set a password, mail them a link to do it
-			frappe.get_doc("User", self.email).send_welcome_mail_to_user()
+			frappe.get_doc("User", {"email": self.email}).send_welcome_mail_to_user()
 
 	def accept(self):
 		if self.status != "Pending":
@@ -104,11 +104,13 @@ class CRMInvitation(Document):
 
 	def validate_existing_user(self):
 		# the invite would be accepted but the role never applied, so fail early
-		if frappe.db.exists("User", self.email):
-			validate_no_role_profile(frappe.get_doc("User", self.email))
+		existing_user = frappe.db.get_value("User", {"email": self.email}, "name")
+		if existing_user:
+			validate_no_role_profile(frappe.get_doc("User", existing_user))
 
 	def create_user_if_not_exists(self):
-		if not frappe.db.exists("User", self.email):
+		existing_user = frappe.db.get_value("User", {"email": self.email}, "name")
+		if not existing_user:
 			first_name = self.email.split("@")[0].title()
 			user = frappe.get_doc(
 				doctype="User",
@@ -120,7 +122,7 @@ class CRMInvitation(Document):
 			).insert(ignore_permissions=True)
 			return user, True
 
-		return frappe.get_doc("User", self.email), False
+		return frappe.get_doc("User", existing_user), False
 
 
 def validate_can_invite(role: str):
